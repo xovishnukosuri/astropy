@@ -709,6 +709,18 @@ def test_wrap_at_inplace():
     assert np.all(a.degree == np.array([-20.0, 150.0, -10.0, 0.0]))
 
 
+def test_wrap_at_not_inplace():
+    # Regression test: wrap_at(inplace=False) must not raise ValueError
+    # on NumPy 2.x, where copy=False means "never copy" instead of "copy
+    # only if needed".
+    a = Angle([-20, 150, 350, 360] * u.deg)
+    out = a.wrap_at("180d", inplace=False)
+    assert out is not None
+    assert np.all(out.degree == np.array([-20.0, 150.0, -10.0, 0.0]))
+    # Original must be unchanged.
+    assert np.all(a.degree == np.array([-20.0, 150.0, 350.0, 360.0]))
+
+
 def test_latitude():
     """Test input validation for setting Latitude angles."""
 
